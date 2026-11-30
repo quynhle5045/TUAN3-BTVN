@@ -1,0 +1,3 @@
+@model IEnumerable<_31241025045_LeDiemQuynh.Models.Genre>
+@{ ViewData["Title"] = "Danh mục"; var icons = new[] { "⌂", "♡", "✦", "✿" }; var index = 0; }
+<div class="page-intro category-intro"><span class="eyebrow">KHÁM PHÁ THEO CẢM HỨNG</span><h1>Danh mục sản phẩm</h1><p>Tìm món đồ phù hợp với không gian và câu chuyện bạn muốn kể.</p></div><div class="category-grid">@foreach(var item in Model){<a class="category-card" asp-controller="Movies" asp-action="Index"><span class="category-icon">@icons[index++ % icons.Length]</span><h2>@item.Name</h2><p>Những lựa chọn được chọn lọc cho bạn</p><span class="category-arrow">→</span></a>}</div>

@@ -1,0 +1,16 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@using _31241025045_LeDiemQuynh.Models
+@using _31241025045_LeDiemQuynh.Extension
+<ul class="navbar-nav align-items-lg-center">
+@if (SignInManager.IsSignedIn(User))
+{
+    <li class="nav-item"><a class="nav-link" asp-area="Identity" asp-page="/Account/Manage/Index">Tài khoản</a></li>
+    <li class="nav-item"><form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home")"><button type="submit" class="nav-link btn btn-link">Đăng xuất</button></form></li>
+}
+else
+{
+    <li class="nav-item"><a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Đăng nhập</a></li>
+}
+<li class="nav-item cart-link"><a class="nav-link" asp-controller="Movies" asp-action="Cart">Giỏ hàng ♡</a></li>
+</ul>

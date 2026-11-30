@@ -1,0 +1,9 @@
+@model IEnumerable<_31241025045_LeDiemQuynh.Models.Movie>
+@{ ViewData["Title"] = "Sản phẩm"; }
+<div class="catalog-header"><div><span class="eyebrow">NẾP NHÀ SHOP</span><h1>Tất cả sản phẩm</h1><p>Những món đồ nhỏ xinh cho không gian thêm ấm áp.</p></div><div class="catalog-count">@Model.Count() sản phẩm</div></div>
+<div class="product-grid catalog-grid">
+@foreach (var item in Model)
+{
+<article class="product-card"><a asp-action="Details" asp-route-id="@item.ID" class="product-image-wrap"><img src="@(string.IsNullOrWhiteSpace(item.PicturePath) ? "/images/no-image.jpg" : item.PicturePath)" alt="@item.Title" /></a><div class="product-info"><small>@item.GenreObj?.Name</small><h3>@item.Title</h3><p class="product-summary">@item.Summary</p><div class="product-bottom"><strong>@item.Price.ToString("N0") đ</strong><a asp-action="AddToCart" asp-route-id="@item.ID" aria-label="Thêm vào giỏ">＋</a></div></div></article>
+}
+</div>

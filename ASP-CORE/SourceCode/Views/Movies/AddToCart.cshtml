@@ -1,0 +1,12 @@
+@model _31241025045_LeDiemQuynh.Models.HoaDon
+@{ ViewData["Title"] = "Giỏ hàng"; var isEmpty = Model?.ChiTietHoaDons == null || !Model.ChiTietHoaDons.Any(); var itemCount = Model?.ChiTietHoaDons?.Sum(x => x.SoLuong) ?? 0; }
+<div class="cart-page"><div class="cart-heading"><div class="page-intro"><span class="eyebrow">NẾP NHÀ SHOP</span><h1>Giỏ hàng của bạn</h1><p>@itemCount sản phẩm đang chờ được trao gửi.</p></div>@if (!isEmpty){<a class="clear-cart-link" asp-action="ClearCart">Xóa toàn bộ giỏ hàng</a>}</div>
+@if (isEmpty)
+{
+    <div class="empty-state"><span>♡</span><h2>Giỏ hàng đang trống</h2><p>Hãy chọn một món đồ nhỏ để bắt đầu trao gửi yêu thương.</p><a class="btn btn-dark rounded-pill" asp-action="Index">Khám phá sản phẩm</a></div>
+}
+else
+{
+    <div class="cart-layout"><div class="cart-list"><div class="cart-list-header"><span>SẢN PHẨM</span><span>ĐƠN GIÁ</span><span>SỐ LƯỢNG</span><span>THÀNH TIỀN</span></div>@foreach(var item in Model.ChiTietHoaDons){<div class="cart-item"><div class="cart-item-product"><div class="cart-item-thumb"><img src="@(string.IsNullOrWhiteSpace(item.MovieObj.PicturePath) ? "/images/no-image.jpg" : item.MovieObj.PicturePath)" alt="@item.MovieObj.Title" /></div><div class="cart-item-info"><small>@item.MovieObj.GenreObj?.Name</small><h3>@item.MovieObj.Title</h3><a class="remove-link" asp-action="RemoveFromCart" asp-route-maMovies="@item.MaMovie">Xóa sản phẩm</a></div></div><strong class="cart-unit-price">@item.MovieObj.Price.ToString("N0") đ</strong><div class="quantity-control"><a asp-action="UpdateCartQuantity" asp-route-maMovies="@item.MaMovie" asp-route-change="-1" aria-label="Giảm số lượng">−</a><span>@item.SoLuong</span><a asp-action="UpdateCartQuantity" asp-route-maMovies="@item.MaMovie" asp-route-change="1" aria-label="Tăng số lượng">＋</a></div><strong class="cart-line-total">@((item.SoLuong * item.MovieObj.Price).ToString("N0")) đ</strong></div>}</div><aside class="cart-summary"><h2>Tóm tắt đơn hàng</h2><div><span>Tạm tính <small>(@itemCount sản phẩm)</small></span><strong>@Model.TongTien.ToString("N0") đ</strong></div><div><span>Phí vận chuyển</span><strong class="free-shipping">Miễn phí</strong></div><hr /><div class="summary-total"><span>Tổng cộng</span><strong>@Model.TongTien.ToString("N0") đ</strong></div><a class="btn btn-dark rounded-pill w-100" asp-action="Checkout">Tiến hành đặt hàng <span class="ms-2">→</span></a><a class="continue-link" asp-action="Index">← Tiếp tục mua sắm</a></aside></div>
+}
+</div>

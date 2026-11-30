@@ -1,0 +1,2 @@
+@model _31241025045_LeDiemQuynh.Models.HoaDon
+<a class="nav-link cart-mini" asp-controller="Movies" asp-action="Cart">Giỏ hàng <span class="cart-count">@(Model?.ChiTietHoaDons?.Sum(x => x.SoLuong) ?? 0)</span></a>
