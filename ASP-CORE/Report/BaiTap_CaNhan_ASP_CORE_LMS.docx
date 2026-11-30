@@ -1,1 +1,47 @@
+1. Môi trường thực hiện
+Ứng dụng web quản lý và bán sản phẩm/phim trực tuyến (_31241025045_LeDiemQuynh) được xây dựng theo kiến trúc Model – View – Controller (MVC) trên nền tảng ASP.NET Core và triển khai cơ sở dữ liệu cùng dịch vụ lưu trữ trên Somee. Các thành phần môi trường và công cụ sử dụng bao gồm:
+•	Hệ điều hành phát triển: Windows 10/11 (môi trường cục bộ thực thi mã nguồn và biên dịch gói phát hành).
+•	Trình soạn thảo mã nguồn: Visual Studio Code tích hợp tiện ích mở rộng C# / C# Dev Kit và PowerShell Terminal.
+•	Nền tảng & Bộ công cụ .NET: .NET SDK phiên bản 10.0.404 (Target Framework net10.0), kết hợp công cụ dòng lệnh dotnet-ef (10.0.15) để quản lý Migration và dotnet-aspnet-codegenerator để sinh mã Controller/View.
+•	Hệ quản trị cơ sở dữ liệu: Microsoft SQL Server (MS SQL 2025 Express trên Somee, cơ sở dữ liệu PTUD_31241025045 tại máy chủ PTUD_31241025045.mssql.somee.com) và SQL Server Management Studio (SSMS) phục vụ kiểm tra bảng và dữ liệu.
+•	Dịch vụ Hosting: Somee (somee.com – gói miễn phí cho dịch vụ lưu trữ website ASP.NET Core và MS SQL Server), tên miền truy cập: http://uehptudwmssv.somee.com.
+•	Thư viện & dịch vụ tích hợp: ASP.NET Core Identity (xác thực người dùng), Entity Framework Core (truy xuất dữ liệu Code First), Session kết hợp Newtonsoft.Json (quản lý giỏ hàng) và giao thức SMTP Gmail (gửi email xác nhận đơn hàng tự động).
 
+2. Thiết kế dữ liệu
+Cơ sở dữ liệu PTUD_31241025045 được thiết kế theo phương pháp Code First thông qua lớp ApplicationDbContext kế thừa từ IdentityDbContext, vừa quản lý hệ thống tài khoản người dùng vừa lưu trữ nghiệp vụ sản phẩm/phim và đơn đặt hàng.
+
+2.1. Các Model nghiệp vụ chính
+•	Genre (Thể loại): Lưu danh mục phân loại sản phẩm/phim với các thuộc tính ID (khóa chính tự tăng) và Name (tên thể loại, bắt buộc nhập).
+•	Movie (Sản phẩm / Phim): Lưu thông tin chi tiết từng sản phẩm/phim gồm ID, Title (tiêu đề), Summary (tóm tắt mô tả), ReleaseDate (ngày phát hành, áp dụng custom validation CheckDateGreaterThanToday), Genre và GenreID (khóa ngoại liên kết tới bảng Genres, áp dụng validation GenreAttribute), Price (giá bán kiểu decimal(18,2)), Rated (điểm xếp hạng từ 1 đến 5), PicturePath (đường dẫn ảnh lưu trong wwwroot/images) và thuộc tính PictureUpload (IFormFile phục vụ nhận tệp ảnh tải lên).
+•	HoaDon (Hóa đơn): Lưu thông tin tổng quát mỗi đơn đặt hàng gồm MaHoaDon (khóa chính), TongTien (tổng giá trị đơn hàng kiểu decimal(18,2)), NgayLap (thời điểm tạo đơn) và MaKhachHang.
+•	ChiTietHoaDon (Chi tiết hóa đơn): Lưu từng dòng mặt hàng trong hóa đơn gồm MaChiTietHoaDon (khóa chính), MaHoaDon (khóa ngoại tới HoaDon), MaMovie (khóa ngoại tới Movie) và SoLuong (số lượng đặt mua).
+•	ShippingDetail (Thông tin giao hàng): Lưu thông tin người nhận hàng gắn với hóa đơn gồm ShippingDetailId, Name (họ tên người nhận), Address (địa chỉ giao hàng), Mobile (số điện thoại), Email và MaHoaDon.
+•	Các bảng Identity mặc định: AspNetUsers, AspNetRoles, AspNetUserRoles, AspNetUserClaims, AspNetUserLogins, AspNetUserTokens và __EFMigrationsHistory.
+2.2. Quan hệ giữa các thực thể
+•	Genre – Movie (1 – N): Một thể loại có thể bao gồm nhiều sản phẩm/phim; mỗi sản phẩm/phim thuộc về một thể loại thông qua khóa ngoại GenreID.
+•	HoaDon – ChiTietHoaDon (1 – N): Một hóa đơn bao gồm một hoặc nhiều dòng chi tiết hóa đơn thông qua khóa ngoại MaHoaDon.
+•	Movie – ChiTietHoaDon (1 – N): Mỗi sản phẩm/phim có thể xuất hiện trong nhiều chi tiết hóa đơn thông qua khóa ngoại MaMovie.
+•	HoaDon – ShippingDetail (1 – 1 / 1 – N): Mỗi hóa đơn khi Checkout được gắn kèm thông tin giao hàng tương ứng qua MaHoaDon.
+
+3. Các chức năng đã xây
+Thể hiện hình ảnh trong file images
+
+4. Khó khăn và cách xử lý
+Vấn đề / Lỗi gặp phải	Nguyên nhân	Cách khắc phục
+Lỗi chạy lệnh dotnet sai thư mục hoặc chạy nhầm tệp JSON	Terminal đứng ở thư mục cha MvcMovie_Core thay vì thư mục dự án chứa tệp .csproj, hoặc nhấn F5 khi đang mở tệp appsettings.json.	Di chuyển đúng vào thư mục dự án bằng lệnh cd 31241025045_LeDiemQuynh và khởi chạy ứng dụng qua lệnh dotnet run.
+Lỗi Invalid object name 'Movies' và thiếu tham chiếu Model	ApplicationDbContext chưa khai báo using tới namespace Models hoặc chưa cập nhật Migration tạo bảng lên SQL Server.	Bổ sung using _31241025045_LeDiemQuynh.Models;, khai báo đầy đủ DbSet và chạy dotnet ef migrations add kèm dotnet ef database update.
+Giới hạn dung lượng gói miễn phí Somee và lỗi HTTP Error 500.30	Gói miễn phí Somee giới hạn dung lượng đĩa nên dễ đầy nếu giữ các tệp .pdb, thư mục ngôn ngữ thừa hoặc tệp zip cũ; ngoài ra tiến trình ứng dụng có thể dừng khởi động do xung đột tệp cũ hoặc giới hạn runtime gói miễn phí.	Dọn sạch tệp .pdb, thư mục ngôn ngữ không dùng, thư mục publish lồng nhau và tệp zip cũ trước khi nén; bật Overwrite existing files khi giải nén và ghi nhận trạng thái thực tế của gói miễn phí.
+
+5. Kết luận và hướng cải thiện
+5.1. Chức năng đã hoàn thành
+•	Khởi tạo và cấu hình hoàn chỉnh dự án ASP.NET Core MVC (_31241025045_LeDiemQuynh) trên nền tảng .NET 10 kết nối với cơ sở dữ liệu MS SQL Server PTUD_31241025045 trên Somee.
+•	Xây dựng đầy đủ hệ thống xác thực Identity, quản lý thể loại (Genres), quản lý sản phẩm/phim (Movies) kèm kiểm tra tính hợp lệ dữ liệu, lưu trữ và hiển thị hình ảnh.
+•	Hoàn thiện luồng mua hàng trực tuyến từ thêm vào giỏ hàng bằng Session, hiển thị tóm tắt giỏ hàng trên thanh điều hướng, đặt hàng (Checkout), lưu hóa đơn – chi tiết hóa đơn – thông tin giao hàng vào CSDL và gửi email xác nhận đơn hàng tự động.
+•	Thực hiện đóng gói phát hành (publish), triển khai lên hosting Somee (uehptudwmssv.somee.com) và tổ chức mã nguồn sạch, tài liệu hướng dẫn (README.md), ảnh minh chứng cùng báo cáo trong thư mục ASP-CORE trên GitHub.
+5.2. Hạn chế và phần cần tiếp tục hoàn thiện
+•	Dữ liệu mẫu cần được tiếp tục làm phong phú với nhiều danh mục thể loại và sản phẩm đa dạng hơn theo đúng chủ đề cửa hàng trực tuyến, đồng thời tối ưu trải nghiệm hiển thị trên các kích thước màn hình di động nhỏ.
+•	Trên gói hosting miễn phí Somee, việc cập nhật các bản dựng .NET 10 mới có thể gặp hạn chế về dung lượng đĩa và cấu hình môi trường chạy ổn định lâu dài.
+5.3. Hướng cải thiện trong tương lai
+•	Bổ sung chức năng tìm kiếm, lọc sản phẩm theo thể loại/khoảng giá và phân trang danh sách sản phẩm.
+•	Phân quyền rõ ràng giữa quản trị viên (Admin quản lý sản phẩm, thể loại, đơn hàng) và khách hàng (xem lịch sử đơn hàng đã đặt sau khi đăng nhập).
+•	Quản lý toàn bộ chuỗi kết nối cơ sở dữ liệu và thông tin xác thực email qua biến môi trường (Environment Variables / User Secrets) nhằm nâng cao tính bảo mật khi triển khai thực tế.
